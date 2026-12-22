@@ -22,7 +22,7 @@ interface QuickReplyPickerProps {
 /**
  * Lists the account's saved quick replies for insertion into the
  * composer. Text snippets fill the textarea; interactive snippets open
- * the builder pre-filled (handled by the caller's `onPick`).
+ * a send confirmation (handled by the caller's `onPick`).
  */
 export function QuickReplyPicker({
   open,

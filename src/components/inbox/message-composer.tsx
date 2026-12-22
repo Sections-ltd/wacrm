@@ -5,6 +5,7 @@ import {
   useRef,
   useCallback,
   useEffect,
+  useMemo,
   KeyboardEvent,
 } from "react";
 import {
@@ -55,6 +56,14 @@ import {
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { SlashQuickReplyMenu } from "./slash-quick-reply-menu";
+import { InteractiveQuickReplyConfirm } from "./interactive-quick-reply-confirm";
+import {
+  clampSlashHighlight,
+  filterQuickReplies,
+  moveSlashHighlight,
+  parseSlashQuery,
+} from "@/lib/quick-replies/slash";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -169,6 +178,13 @@ export function MessageComposer({
     useState<InteractiveMessagePayload>(blankButtonsPayload);
   const [savingQuickReply, setSavingQuickReply] = useState(false);
   const [quickReplyOpen, setQuickReplyOpen] = useState(false);
+  const [quickReplies, setQuickReplies] = useState<QuickReply[]>([]);
+  const [quickRepliesLoading, setQuickRepliesLoading] = useState(false);
+  const [slashHighlight, setSlashHighlight] = useState(0);
+  const [slashDismissed, setSlashDismissed] = useState(false);
+  const [interactiveConfirm, setInteractiveConfirm] = useState<QuickReply | null>(
+    null,
+  );
 
   // Media attachment state. `draft` holds an uploaded-but-not-yet-sent
   // attachment; `busy` covers the upload/transcode window.
@@ -251,14 +267,107 @@ export function MessageComposer({
     }
   }, [text, sending, sessionExpired, onSend, replyTo?.id]);
 
+  const slashQuery = parseSlashQuery(text);
+  const slashOpen =
+    slashQuery !== null && !slashDismissed && !inputsDisabled && !draft;
+  const slashMatches = useMemo(
+    () =>
+      slashOpen && slashQuery !== null
+        ? filterQuickReplies(quickReplies, slashQuery)
+        : [],
+    [slashOpen, slashQuery, quickReplies],
+  );
+  const slashIndex = clampSlashHighlight(slashHighlight, slashMatches.length);
+
+  const loadQuickReplies = useCallback(async () => {
+    setQuickRepliesLoading(true);
+    try {
+      const res = await fetch("/api/quick-replies", { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setQuickReplies((data.quick_replies as QuickReply[]) ?? []);
+      }
+    } finally {
+      setQuickRepliesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!slashOpen) return;
+    void loadQuickReplies();
+  }, [slashOpen, loadQuickReplies]);
+
+  useEffect(() => {
+    setSlashHighlight(0);
+  }, [slashQuery]);
+
+  useEffect(() => {
+    if (slashQuery === null) setSlashDismissed(false);
+  }, [slashQuery]);
+
+  const insertTextReply = useCallback(
+    (body: string, mode: "replace" | "append") => {
+      setText((prev) => {
+        if (mode === "replace") return body;
+        return prev && !/\s$/.test(prev) ? `${prev}\n${body}` : `${prev}${body}`;
+      });
+      requestAnimationFrame(() => {
+        adjustHeight();
+        const el = textareaRef.current;
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+    },
+    [adjustHeight],
+  );
+
+  const pickQuickReply = useCallback(
+    (qr: QuickReply, source: "slash" | "picker") => {
+      setQuickReplyOpen(false);
+      setSlashDismissed(true);
+      if (qr.kind === "interactive" && qr.interactive_payload) {
+        if (source === "slash") setText("");
+        setInteractiveConfirm(qr);
+        return;
+      }
+      insertTextReply(qr.content_text ?? "", source === "slash" ? "replace" : "append");
+    },
+    [insertTextReply],
+  );
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (slashOpen) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setSlashHighlight((i) => moveSlashHighlight(i, 1, slashMatches.length));
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setSlashHighlight((i) => moveSlashHighlight(i, -1, slashMatches.length));
+          return;
+        }
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const picked = slashMatches[slashIndex];
+          if (picked) pickQuickReply(picked, "slash");
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setSlashDismissed(true);
+          return;
+        }
+      }
       if (e.key === "Enter" && !e.shiftKey && enterSends) {
         e.preventDefault();
         handleSend();
       }
     },
-    [handleSend, enterSends]
+    [handleSend, enterSends, slashOpen, slashMatches, slashIndex, pickQuickReply]
   );
 
   const handleChange = useCallback(
@@ -369,32 +478,27 @@ export function MessageComposer({
     }
   }, [interactivePayload, t]);
 
-  // A picked quick reply: text fills the composer; interactive opens the
-  // builder pre-filled so the agent can tweak before sending.
+  // A picked quick reply: text fills the composer; interactive opens a
+  // confirmation with a preview and Send — never the builder.
   const handlePickQuickReply = useCallback(
     (qr: QuickReply) => {
-      setQuickReplyOpen(false);
-      if (qr.kind === "interactive" && qr.interactive_payload) {
-        openInteractiveBuilder(qr.interactive_payload);
-        return;
-      }
-      const body = qr.content_text ?? "";
-      // Separate the snippet from any existing draft with a newline so the
-      // words don't run together ("Thanks" + "we'll…" → "Thankswe'll…").
-      setText((prev) =>
-        prev && !/\s$/.test(prev) ? `${prev}\n${body}` : `${prev}${body}`,
-      );
-      requestAnimationFrame(() => {
-        adjustHeight();
-        const el = textareaRef.current;
-        if (el) {
-          el.focus();
-          el.setSelectionRange(el.value.length, el.value.length);
-        }
-      });
+      pickQuickReply(qr, "picker");
     },
-    [openInteractiveBuilder, adjustHeight],
+    [pickQuickReply],
   );
+
+  const sendInteractiveQuickReply = useCallback(() => {
+    const payload = interactiveConfirm?.interactive_payload;
+    if (!payload) return;
+    const result = validateInteractivePayload(payload);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    onSendInteractive(payload, replyTo?.id);
+    setInteractiveConfirm(null);
+    onClearReply?.();
+  }, [interactiveConfirm, onSendInteractive, replyTo?.id, onClearReply]);
 
   // Upload a captured file to chat-media and stage it as a draft.
   const stageUpload = useCallback(
@@ -748,29 +852,43 @@ export function MessageComposer({
           </GatedButton>
           </div>
 
-          <textarea
-            ref={textareaRef}
-            value={text}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            placeholder={
-              readOnly
-                ? t("readOnlyPlaceholder")
-                : sessionExpired
-                  ? t("sessionExpiredPlaceholder")
-                  : t("typeMessagePlaceholder")
-            }
-            disabled={sessionExpired || readOnly}
-            rows={1}
-            // Textarea keeps its own inline title — the GatedButton
-            // wrapping pattern doesn't apply to non-button inputs.
-            // The placeholder text also surfaces the read-only state.
-            title={readOnly ? t("readOnlyTitle") : undefined}
-            className={cn(
-              "order-1 min-w-0 flex-1 resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-primary/50 sm:order-2",
-              (sessionExpired || readOnly) && "cursor-not-allowed opacity-50"
+          <div className="relative order-1 min-w-0 flex-1 sm:order-2">
+            {slashOpen && slashQuery !== null && (
+              <SlashQuickReplyMenu
+                items={slashMatches}
+                loading={quickRepliesLoading}
+                highlight={slashIndex}
+                query={slashQuery}
+                onHighlight={setSlashHighlight}
+                onPick={(qr) => pickQuickReply(qr, "slash")}
+              />
             )}
-          />
+            <textarea
+              ref={textareaRef}
+              value={text}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                readOnly
+                  ? t("readOnlyPlaceholder")
+                  : sessionExpired
+                    ? t("sessionExpiredPlaceholder")
+                    : t("typeMessagePlaceholder")
+              }
+              disabled={sessionExpired || readOnly}
+              rows={1}
+              aria-autocomplete="list"
+              aria-haspopup="listbox"
+              // Textarea keeps its own inline title — the GatedButton
+              // wrapping pattern doesn't apply to non-button inputs.
+              // The placeholder text also surfaces the read-only state.
+              title={readOnly ? t("readOnlyTitle") : undefined}
+              className={cn(
+                "w-full resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-primary/50",
+                (sessionExpired || readOnly) && "cursor-not-allowed opacity-50"
+              )}
+            />
+          </div>
 
           <GatedButton
             size="sm"
@@ -832,6 +950,16 @@ export function MessageComposer({
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
+      />
+
+      <InteractiveQuickReplyConfirm
+        open={interactiveConfirm !== null}
+        title={interactiveConfirm?.title ?? ""}
+        payload={interactiveConfirm?.interactive_payload ?? null}
+        onOpenChange={(open) => {
+          if (!open) setInteractiveConfirm(null);
+        }}
+        onSend={sendInteractiveQuickReply}
       />
     </div>
   );
