@@ -64,6 +64,10 @@ import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { resolveAssignmentResult } from "@/lib/inbox/assignment";
 import { fetchOlderMessagePage } from "@/lib/inbox/message-history";
 import {
+  resolveOutboundSender,
+  type SenderProfile,
+} from "@/lib/inbox/message-sender";
+import {
   businessReactionOn,
   withBusinessReaction,
 } from "@/lib/inbox/business-reaction";
@@ -193,7 +197,7 @@ export function MessageThread({
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
 
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { getPresence, getRow, now } = usePresence();
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -269,9 +273,9 @@ export function MessageThread({
     messageId: string;
   } | null>(null);
 
-  // Profiles are bounded by RLS to rows the current user is allowed to
-  // see — today that's just the current user, but the dropdown keeps the
-  // shape ready for shared-team workspaces without a refactor.
+  // Account members can read every teammate profile (migration 017),
+  // which is what the assign dropdown and the per-message sender
+  // avatars both need.
   useEffect(() => {
     let cancelled = false;
     const supabase = createClient();
@@ -584,6 +588,7 @@ export function MessageThread({
         id: tempId,
         conversation_id: conversation.id,
         sender_type: "agent",
+        sender_id: user?.id,
         content_type: "text",
         content_text: text,
         status: "sending",
@@ -627,7 +632,7 @@ export function MessageThread({
         onUpdateMessage(tempId, { status: "failed" });
       }
     },
-    [conversation, onNewMessage, onUpdateMessage, t]
+    [conversation, onNewMessage, onUpdateMessage, t, user?.id]
   );
 
   const handleSendMedia = useCallback(
@@ -647,6 +652,7 @@ export function MessageThread({
         id: tempId,
         conversation_id: conversation.id,
         sender_type: "agent",
+        sender_id: user?.id,
         content_type: payload.kind,
         content_text: contentText,
         media_url: payload.mediaUrl,
@@ -693,7 +699,7 @@ export function MessageThread({
         void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
       }
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, onUpdateMessage, t, user?.id],
   );
 
   const handleSendInteractive = useCallback(
@@ -707,6 +713,7 @@ export function MessageThread({
         id: tempId,
         conversation_id: conversation.id,
         sender_type: "agent",
+        sender_id: user?.id,
         content_type: "interactive",
         content_text: payload.body,
         interactive_payload: payload,
@@ -746,7 +753,7 @@ export function MessageThread({
         onUpdateMessage(tempId, { status: "failed" });
       }
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, onUpdateMessage, t, user?.id],
   );
 
   const handleStatusChange = useCallback(
@@ -786,6 +793,7 @@ export function MessageThread({
         id: tempId,
         conversation_id: conversation.id,
         sender_type: "agent",
+        sender_id: user?.id,
         content_type: "template",
         content_text: renderedBody,
         media_url: templateHeaderMediaUrl(template) ?? undefined,
@@ -836,7 +844,7 @@ export function MessageThread({
         onUpdateMessage(tempId, { status: "failed" });
       }
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, onUpdateMessage, t, user?.id],
   );
 
   // Build a quick id → Message map so reply quotes can be rendered without
@@ -861,6 +869,38 @@ export function MessageThread({
     }
     return map;
   }, [reactions]);
+
+  const profilesByUserId = useMemo(() => {
+    const map = new Map<string, SenderProfile>();
+    for (const p of profiles) {
+      map.set(p.user_id, {
+        full_name: p.full_name,
+        email: p.email,
+        avatar_url: p.avatar_url,
+      });
+    }
+    if (user?.id && profile) {
+      map.set(user.id, {
+        full_name: profile.full_name ?? "",
+        email: profile.email,
+        avatar_url: profile.avatar_url ?? undefined,
+      });
+    }
+    return map;
+  }, [profiles, profile, user?.id]);
+
+  const currentSender = useMemo(
+    () =>
+      user?.id
+        ? {
+            id: user.id,
+            name: profile?.full_name,
+            email: profile?.email,
+            avatarUrl: profile?.avatar_url,
+          }
+        : null,
+    [profile?.avatar_url, profile?.email, profile?.full_name, user?.id],
+  );
 
   const contactDisplayName =
     contact?.name || (contact ? contactHandle(contact) : "") || t("customer");
@@ -1268,6 +1308,11 @@ export function MessageThread({
                           reactions={msgReactions}
                           onToggleReaction={handlePillToggle}
                           onOpenMedia={handleMediaChange}
+                          sender={resolveOutboundSender(
+                            msg,
+                            profilesByUserId,
+                            currentSender,
+                          )}
                         />
                       </MessageActions>
                     );

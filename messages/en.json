@@ -464,7 +464,10 @@
       "downloadFailed": "Couldn't download the attachment",
       "viewImage": "View image",
       "expandVideo": "Expand video",
-      "imageAlt": "Shared image"
+      "imageAlt": "Shared image",
+      "sentBy": "Sent by {name}",
+      "sentByUnknown": "Sent by a teammate",
+      "sentByBot": "Sent automatically"
     },
     "mediaViewer": {
       "counter": "{index} of {total}",

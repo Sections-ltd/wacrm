@@ -39,6 +39,8 @@ import {
   type TemplateMessageHeader,
 } from "@/lib/whatsapp/template-message-view";
 import { useTranslations } from "next-intl";
+import { MessageSenderAvatar } from "./message-sender-avatar";
+import type { MessageSenderIdentity } from "@/lib/inbox/message-sender";
 
 interface MessageBubbleProps {
   message: Message;
@@ -47,6 +49,8 @@ interface MessageBubbleProps {
   reply?: { authorLabel: string; preview: string } | null;
   reactions?: MessageReaction[];
   onToggleReaction?: (emoji: string) => void;
+  /** Who sent an outbound message. Omitted for customer bubbles. */
+  sender?: MessageSenderIdentity | null;
   /**
    * Opens the thread's media viewer on this message. Only images and videos
    * call it; omitted when the parent renders no viewer, in which case media
@@ -379,6 +383,7 @@ export function MessageBubble({
   reactions,
   onToggleReaction,
   onOpenMedia,
+  sender = null,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
 
@@ -395,61 +400,64 @@ export function MessageBubble({
         isAgent ? "items-end" : "items-start",
       )}
     >
-      <div
-        className={cn(
-          "relative rounded-2xl px-3 py-2",
-          isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
-        )}
-      >
-        {reply && (
-          <ReplyQuote
-            authorLabel={reply.authorLabel}
-            preview={reply.preview}
-            onPrimary={isAgent}
-          />
-        )}
-        <MessageContent
-          message={message}
-          template={template}
-          t={t}
-          isAgent={isAgent}
-          onOpenMedia={onOpenMedia}
-        />
+      <div className="flex items-end gap-1.5">
         <div
           className={cn(
-            "mt-1 flex items-center gap-1",
-            isAgent ? "justify-end" : "justify-start",
+            "relative rounded-2xl px-3 py-2",
+            isAgent
+              ? "rounded-br-md bg-primary text-primary-foreground"
+              : "rounded-bl-md bg-muted text-foreground",
           )}
         >
-          {/* AI badge — only on replies the auto-reply bot generated
-              (always outbound, so it sits on the primary fill). Lets
-              agents tell an AI reply from their own / a Flow's at a
-              glance. */}
-          {message.ai_generated && (
-            <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
-              title={t("aiBadgeTitle")}
-            >
-              <Sparkles className="h-2.5 w-2.5" />
-              {t("aiBadge")}
-            </span>
+          {reply && (
+            <ReplyQuote
+              authorLabel={reply.authorLabel}
+              preview={reply.preview}
+              onPrimary={isAgent}
+            />
           )}
-          <span
+          <MessageContent
+            message={message}
+            template={template}
+            t={t}
+            isAgent={isAgent}
+            onOpenMedia={onOpenMedia}
+          />
+          <div
             className={cn(
-              "text-[10px]",
-              // Outbound bubbles sit on the primary fill, so the
-              // timestamp must read against that (not the neutral
-              // foreground) — otherwise it goes low-contrast in light
-              // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              "mt-1 flex items-center gap-1",
+              isAgent ? "justify-end" : "justify-start",
             )}
           >
-            {time}
-          </span>
-          {isAgent && <StatusIcon status={message.status} title={failure} />}
+            {/* AI badge — only on replies the auto-reply bot generated
+                (always outbound, so it sits on the primary fill). Lets
+                agents tell an AI reply from their own / a Flow's at a
+                glance. */}
+            {message.ai_generated && (
+              <span
+                className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
+                title={t("aiBadgeTitle")}
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                {t("aiBadge")}
+              </span>
+            )}
+            <span
+              className={cn(
+                "text-[10px]",
+                // Outbound bubbles sit on the primary fill, so the
+                // timestamp must read against that (not the neutral
+                // foreground) — otherwise it goes low-contrast in light
+                // mode. Inbound bubbles use the muted surface.
+                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              )}
+            >
+              {time}
+            </span>
+            {isAgent && <StatusIcon status={message.status} title={failure} />}
+          </div>
         </div>
+        {isAgent && sender ? <MessageSenderAvatar sender={sender} /> : null}
       </div>
       {failure && (
         <p

@@ -113,7 +113,10 @@ export function MessageActions({
           "absolute -top-3 z-10 flex h-7 items-center gap-0.5 rounded-full border border-border bg-popover/95 px-1 shadow-md backdrop-blur-sm transition-opacity",
           "opacity-0 group-hover/actions:opacity-100 group-focus-within/actions:opacity-100",
           "data-[touch-open=true]:opacity-100",
-          isAgent ? "right-3" : "left-3",
+          // Outbound rows now carry a sender avatar to the right of the
+          // bubble, so the hover toolbar sits further in to stay over
+          // the message rather than the avatar.
+          isAgent ? "right-10" : "left-3",
         )}
       >
         <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
