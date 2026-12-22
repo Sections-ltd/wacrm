@@ -464,7 +464,10 @@
       "downloadFailed": "첨부파일을 다운로드할 수 없습니다",
       "viewImage": "이미지 보기",
       "expandVideo": "동영상 확대",
-      "imageAlt": "공유된 이미지"
+      "imageAlt": "공유된 이미지",
+      "sentBy": "{name}님이 보냄",
+      "sentByUnknown": "팀원이 보냄",
+      "sentByBot": "자동으로 전송됨"
     },
     "mediaViewer": {
       "counter": "{total}개 중 {index}번째",
