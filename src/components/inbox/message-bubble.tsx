@@ -141,20 +141,25 @@ function failureReason(message: Message): string | null {
 function StatusIcon({
   status,
   title,
+  onPrimary = false,
 }: {
   status: Message["status"];
   /** Tooltip for the failed state — Meta's reason, when we have one. */
   title?: string | null;
+  /** Outbound bubbles sit on the accent fill, so ticks must contrast with it. */
+  onPrimary?: boolean;
 }) {
+  const tick = onPrimary ? "text-primary-foreground" : "text-muted-foreground";
+  const readTick = onPrimary ? "text-[color:var(--read-tick)]" : "text-blue-400";
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className={cn("h-3 w-3", tick)} />;
     case "sent":
-      return <Check className="h-3 w-3 text-muted-foreground" />;
+      return <Check className={cn("h-3 w-3", tick)} />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
+      return <CheckCheck className={cn("h-3 w-3", tick)} />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className={cn("h-3 w-3", readTick)} />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
@@ -454,7 +459,9 @@ export function MessageBubble({
             >
               {time}
             </span>
-            {isAgent && <StatusIcon status={message.status} title={failure} />}
+            {isAgent && (
+              <StatusIcon status={message.status} title={failure} onPrimary />
+            )}
           </div>
         </div>
         {isAgent && sender ? <MessageSenderAvatar sender={sender} /> : null}

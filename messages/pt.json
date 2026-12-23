@@ -2089,7 +2089,7 @@
     },
     "appearance": {
       "title": "Aparência",
-      "description": "Defina o modo e a cor de destaque usados no app. As preferências são salvas neste dispositivo e aplicadas imediatamente.",
+      "description": "Defina o modo, a cor de destaque e a cor do texto usados no app. As preferências são salvas neste dispositivo e aplicadas imediatamente.",
       "mode": "Modo",
       "colorMode": "Modo de cor",
       "useMode": "Usar o modo {mode}",
@@ -2097,6 +2097,9 @@
       "accentColor": "Cor de destaque",
       "useTheme": "Usar o tema {name}",
       "themeId": "ID do tema: {id}",
+      "fontColor": "Cor do texto",
+      "fontColorHint": "Muda a cor do texto principal. O padrão segue o modo claro ou escuro.",
+      "useFont": "Usar texto {name}",
       "modes": {
         "light": "claro",
         "dark": "escuro"
@@ -2121,7 +2124,39 @@
         "rose": {
           "name": "Rosa",
           "tagline": "Marcante e moderno — para marcas de consumo, criadores de conteúdo e estilo de vida."
+        },
+        "teal": {
+          "name": "Verde-azulado",
+          "tagline": "Fresco e calmo — um verde-azul mais frio para caixas de entrada movimentadas."
+        },
+        "indigo": {
+          "name": "Índigo",
+          "tagline": "Profundo e estável — um azul-violeta mais intenso que o cobalto."
+        },
+        "orange": {
+          "name": "Laranja",
+          "tagline": "Vivo e energético — mais quente que o âmbar."
+        },
+        "cyan": {
+          "name": "Ciano",
+          "tagline": "Claro e moderno — um destaque azul-claro."
+        },
+        "lime": {
+          "name": "Lima",
+          "tagline": "Nítido e intenso — um realce verde-amarelado."
+        },
+        "slate": {
+          "name": "Ardósia",
+          "tagline": "Discreto e neutro — um destaque cinza de pouca cor."
         }
+      },
+      "fonts": {
+        "default": "Padrão",
+        "white": "Branco",
+        "ivory": "Marfim",
+        "slate": "Ardósia",
+        "navy": "Azul-marinho",
+        "black": "Preto"
       }
     },
     "security": {

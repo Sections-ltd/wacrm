@@ -10,12 +10,16 @@ import {
 } from "react";
 
 import {
+  DEFAULT_FONT_COLOR,
   DEFAULT_MODE,
   DEFAULT_THEME,
+  FONT_COLOR_STORAGE_KEY,
   MODE_STORAGE_KEY,
   STORAGE_KEY,
+  isFontColorId,
   isMode,
   isThemeId,
+  type FontColorId,
   type Mode,
   type ThemeId,
 } from "@/lib/themes";
@@ -24,7 +28,8 @@ import {
  * ThemeProvider — wraps the whole app, owns the two theming axes:
  *   • `theme` — the accent color (`data-theme` on <html>)
  *   • `mode`  — light / dark (`data-mode` on <html>)
- * The two are independent, so any accent renders in either mode.
+ *   • `fontColor` — optional text colour (`data-font` on <html>)
+ * The three are independent, so any accent renders in either mode.
  *
  * The boot script in `src/app/layout.tsx` has already applied both
  * `data-theme` and `data-mode` before React hydrates, so by the time
@@ -43,6 +48,8 @@ interface ThemeContextValue {
   mode: Mode;
   setMode: (next: Mode) => void;
   toggleMode: () => void;
+  fontColor: FontColorId;
+  setFontColor: (next: FontColorId) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -76,9 +83,23 @@ function readInitialMode(): Mode {
   return DEFAULT_MODE;
 }
 
+function readInitialFontColor(): FontColorId {
+  if (typeof window === "undefined") return DEFAULT_FONT_COLOR;
+  const fromAttr = document.documentElement.dataset.font;
+  if (isFontColorId(fromAttr)) return fromAttr;
+  try {
+    const stored = localStorage.getItem(FONT_COLOR_STORAGE_KEY);
+    if (isFontColorId(stored)) return stored;
+  } catch {
+    // localStorage can throw in private-browsing / sandboxed contexts.
+  }
+  return DEFAULT_FONT_COLOR;
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(readInitialTheme);
   const [mode, setModeState] = useState<Mode>(readInitialMode);
+  const [fontColor, setFontColorState] = useState<FontColorId>(readInitialFontColor);
 
   const setTheme = useCallback((next: ThemeId) => {
     setThemeState(next);
@@ -109,6 +130,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setMode(mode === "dark" ? "light" : "dark");
   }, [mode, setMode]);
 
+  const setFontColor = useCallback((next: FontColorId) => {
+    setFontColorState(next);
+    if (typeof document !== "undefined") {
+      if (next === "default") {
+        delete document.documentElement.dataset.font;
+      } else {
+        document.documentElement.dataset.font = next;
+      }
+    }
+    try {
+      localStorage.setItem(FONT_COLOR_STORAGE_KEY, next);
+    } catch {
+      // Same private-browsing edge case as above.
+    }
+  }, []);
+
   // Sync from other tabs — change theme or mode in tab A, tab B
   // catches up without a refresh.
   useEffect(() => {
@@ -125,14 +162,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           setModeState(e.newValue);
           document.documentElement.dataset.mode = e.newValue;
         }
+        return;
+      }
+      if (e.key === FONT_COLOR_STORAGE_KEY && isFontColorId(e.newValue) && e.newValue !== fontColor) {
+        setFontColorState(e.newValue);
+        if (e.newValue === "default") {
+          delete document.documentElement.dataset.font;
+        } else {
+          document.documentElement.dataset.font = e.newValue;
+        }
       }
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [theme, mode]);
+  }, [theme, mode, fontColor]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, mode, setMode, toggleMode }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, mode, setMode, toggleMode, fontColor, setFontColor }}
+    >
       {children}
     </ThemeContext.Provider>
   );
@@ -150,6 +198,8 @@ export function useTheme(): ThemeContextValue {
       mode: DEFAULT_MODE,
       setMode: () => {},
       toggleMode: () => {},
+      fontColor: DEFAULT_FONT_COLOR,
+      setFontColor: () => {},
     };
   }
   return ctx;

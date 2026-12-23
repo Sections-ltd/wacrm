@@ -19,6 +19,12 @@ export const THEME_IDS = [
   "cobalt",
   "amber",
   "rose",
+  "teal",
+  "indigo",
+  "orange",
+  "cyan",
+  "lime",
+  "slate",
 ] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -52,6 +58,50 @@ export function isMode(value: unknown): value is Mode {
     typeof value === "string" && (MODES as ReadonlyArray<string>).includes(value)
   );
 }
+
+/**
+ * FONT COLOUR — optional override of the main text colour.
+ *
+ * `default` leaves the light/dark mode's `--foreground` alone.
+ * Any other value sets `data-font` on <html>, and globals.css
+ * rewrites the foreground tokens after the mode block.
+ */
+export const FONT_COLOR_IDS = [
+  "default",
+  "white",
+  "ivory",
+  "slate",
+  "navy",
+  "black",
+] as const;
+
+export type FontColorId = (typeof FONT_COLOR_IDS)[number];
+
+export const DEFAULT_FONT_COLOR: FontColorId = "default";
+
+export const FONT_COLOR_STORAGE_KEY = "wacrm.font";
+
+export function isFontColorId(value: unknown): value is FontColorId {
+  return (
+    typeof value === "string" &&
+    (FONT_COLOR_IDS as ReadonlyArray<string>).includes(value)
+  );
+}
+
+export interface FontColorMeta {
+  id: FontColorId;
+  /** Swatch shown in the picker. `null` means "follow the current mode". */
+  swatch: string | null;
+}
+
+export const FONT_COLORS: ReadonlyArray<FontColorMeta> = [
+  { id: "default", swatch: null },
+  { id: "white", swatch: "oklch(0.985 0 0)" },
+  { id: "ivory", swatch: "oklch(0.96 0.02 90)" },
+  { id: "slate", swatch: "oklch(0.55 0.02 260)" },
+  { id: "navy", swatch: "oklch(0.32 0.06 260)" },
+  { id: "black", swatch: "oklch(0.18 0 0)" },
+];
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -96,6 +146,42 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
     name: "Rose",
     tagline: "Bold and modern — D2C, creator-economy, lifestyle.",
     swatch: "oklch(0.645 0.22 16)",
+  },
+  {
+    id: "teal",
+    name: "Teal",
+    tagline: "Fresh and calm — a cooler green-blue for busy inboxes.",
+    swatch: "oklch(0.62 0.12 195)",
+  },
+  {
+    id: "indigo",
+    name: "Indigo",
+    tagline: "Deep and steady — a richer blue-violet than cobalt.",
+    swatch: "oklch(0.51 0.22 275)",
+  },
+  {
+    id: "orange",
+    name: "Orange",
+    tagline: "Bright and energetic — warmer than amber.",
+    swatch: "oklch(0.7 0.18 45)",
+  },
+  {
+    id: "cyan",
+    name: "Cyan",
+    tagline: "Clear and modern — a light blue accent.",
+    swatch: "oklch(0.72 0.12 220)",
+  },
+  {
+    id: "lime",
+    name: "Lime",
+    tagline: "Sharp and vivid — a yellow-green highlight.",
+    swatch: "oklch(0.78 0.18 130)",
+  },
+  {
+    id: "slate",
+    name: "Slate",
+    tagline: "Quiet and neutral — a grey accent for a low-colour look.",
+    swatch: "oklch(0.55 0.03 260)",
   },
 ];
 

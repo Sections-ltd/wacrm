@@ -2089,7 +2089,7 @@
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Set the mode and accent colour used across the app. Saved to this device — try it, it changes live.",
+      "description": "Set the mode, accent colour, and font colour used across the app. Saved to this device — try it, it changes live.",
       "mode": "Mode",
       "colorMode": "Color mode",
       "useMode": "Use {mode} mode",
@@ -2097,6 +2097,9 @@
       "accentColor": "Accent color",
       "useTheme": "Use {name} theme",
       "themeId": "Theme id: {id}",
+      "fontColor": "Font colour",
+      "fontColorHint": "Changes the main text colour. Default follows Light or Dark mode.",
+      "useFont": "Use {name} text",
       "modes": {
         "light": "light",
         "dark": "dark"
@@ -2121,7 +2124,39 @@
         "rose": {
           "name": "Rose",
           "tagline": "Bold and modern — D2C, creator-economy, lifestyle."
+        },
+        "teal": {
+          "name": "Teal",
+          "tagline": "Fresh and calm — a cooler green-blue for busy inboxes."
+        },
+        "indigo": {
+          "name": "Indigo",
+          "tagline": "Deep and steady — a richer blue-violet than cobalt."
+        },
+        "orange": {
+          "name": "Orange",
+          "tagline": "Bright and energetic — warmer than amber."
+        },
+        "cyan": {
+          "name": "Cyan",
+          "tagline": "Clear and modern — a light blue accent."
+        },
+        "lime": {
+          "name": "Lime",
+          "tagline": "Sharp and vivid — a yellow-green highlight."
+        },
+        "slate": {
+          "name": "Slate",
+          "tagline": "Quiet and neutral — a grey accent for a low-colour look."
         }
+      },
+      "fonts": {
+        "default": "Default",
+        "white": "White",
+        "ivory": "Ivory",
+        "slate": "Slate",
+        "navy": "Navy",
+        "black": "Black"
       }
     },
     "security": {
