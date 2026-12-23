@@ -2100,7 +2100,7 @@
       "useTheme": "Use {name} theme",
       "themeId": "Theme id: {id}",
       "fontColor": "Font colour",
-      "fontColorHint": "Changes the main text colour. Default follows Light or Dark mode.",
+      "fontColorHint": "Changes the main text colour, including sent messages. Default follows Light or Dark mode.",
       "useFont": "Use {name} text",
       "modes": {
         "light": "light",

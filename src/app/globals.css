@@ -34,6 +34,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-bubble-foreground: var(--bubble-foreground);
+  --color-bubble-fill: var(--bubble-fill);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -385,6 +387,30 @@ html[data-font="black"] {
   --accent-foreground: oklch(0.18 0 0);
   --sidebar-foreground: oklch(0.18 0 0);
   --sidebar-accent-foreground: oklch(0.18 0 0);
+}
+
+/* Sent bubbles follow the accent contrast colour until a font colour
+ * is chosen. After that, the message text uses the same colour and
+ * the bubble fill shifts so that text stays readable. */
+:root,
+html[data-theme] {
+  --bubble-foreground: var(--primary-foreground);
+  --bubble-fill: var(--primary);
+}
+
+html[data-font="white"],
+html[data-font="ivory"] {
+  --bubble-foreground: var(--foreground);
+  --bubble-fill: color-mix(in oklch, var(--primary) 58%, black);
+  --read-tick: oklch(0.86 0.1 230);
+}
+
+html[data-font="slate"],
+html[data-font="navy"],
+html[data-font="black"] {
+  --bubble-foreground: var(--foreground);
+  --bubble-fill: color-mix(in oklch, var(--primary) 38%, white);
+  --read-tick: oklch(0.38 0.14 250);
 }
 
 @layer base {

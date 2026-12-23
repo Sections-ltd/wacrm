@@ -2100,7 +2100,7 @@
       "useTheme": "{name} 테마 사용",
       "themeId": "테마 ID: {id}",
       "fontColor": "글자 색상",
-      "fontColorHint": "본문 글자 색을 바꿉니다. 기본값은 라이트 또는 다크 모드를 따릅니다.",
+      "fontColorHint": "보낸 메시지를 포함해 본문 글자 색을 바꿉니다. 기본값은 라이트 또는 다크 모드를 따릅니다.",
       "useFont": "{name} 글자 사용",
       "modes": {
         "light": "라이트",
