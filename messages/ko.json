@@ -135,7 +135,9 @@
         "newContact": "새 연락처",
         "newDeal": "새 딜",
         "newBroadcast": "새 브로드캐스트",
-        "newAutomation": "새 자동화"
+        "newAutomation": "새 자동화",
+        "download": "보고서 다운로드",
+        "downloadHint": "이 대시보드를 스프레드시트나 다른 분석에 쓸 수 있는 CSV 및 JSON 파일로 다운로드합니다."
       },
       "health": {
         "title": "WhatsApp 번호 상태",

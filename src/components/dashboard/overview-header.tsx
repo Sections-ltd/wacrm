@@ -1,10 +1,10 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Briefcase, ChevronDown, Plus, Radio, UserPlus, Zap } from 'lucide-react'
+import { Briefcase, ChevronDown, Download, Plus, Radio, UserPlus, Zap } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,12 +43,14 @@ export function OverviewHeader({
   name,
   range,
   onRangeChange,
+  onDownload,
 }: {
   data: DashboardOverview | null
   now: number
   name: string | null
   range: OverviewRange
   onRangeChange: (range: OverviewRange) => void
+  onDownload: () => void
 }) {
   const t = useTranslations('Dashboard.overview.header')
   const router = useRouter()
@@ -88,6 +90,17 @@ export function OverviewHeader({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <WhatsAppHealthChip />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!data}
+          onClick={onDownload}
+          title={t('downloadHint')}
+        >
+          <Download aria-hidden />
+          {t('download')}
+        </Button>
         <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
           <TabsList aria-label={t('rangeLabel')}>
             {OVERVIEW_RANGES.map((r) => (

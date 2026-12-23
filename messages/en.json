@@ -135,7 +135,9 @@
         "newContact": "New contact",
         "newDeal": "New deal",
         "newBroadcast": "New broadcast",
-        "newAutomation": "New automation"
+        "newAutomation": "New automation",
+        "download": "Download report",
+        "downloadHint": "Download this dashboard as CSV files and JSON for a spreadsheet or other analysis."
       },
       "health": {
         "title": "WhatsApp number health",

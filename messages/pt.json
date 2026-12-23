@@ -135,7 +135,9 @@
         "newContact": "Novo contato",
         "newDeal": "Novo negócio",
         "newBroadcast": "Novo disparo",
-        "newAutomation": "Nova automação"
+        "newAutomation": "Nova automação",
+        "download": "Baixar relatório",
+        "downloadHint": "Baixe este painel como arquivos CSV e JSON para uma planilha ou outra análise."
       },
       "health": {
         "title": "Saúde do número do WhatsApp",

@@ -19,6 +19,7 @@ import {
   type OverviewRange,
 } from '@/lib/dashboard/overview'
 import { derivePresence } from '@/lib/presence'
+import { buildDashboardReport, downloadBytes } from '@/lib/dashboard/report'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AttentionRow } from '@/components/dashboard/attention-row'
@@ -110,6 +111,16 @@ function DashboardPageInner() {
     onConversationEvent: scheduleRefresh,
   })
 
+  const handleDownload = useCallback(() => {
+    if (!overview || overview.days !== range) return
+    const report = buildDashboardReport({
+      overview,
+      activity,
+      currency: defaultCurrency,
+    })
+    downloadBytes(report.filename, report.bytes, 'application/zip')
+  }, [overview, range, activity, defaultCurrency])
+
   const handleRangeChange = useCallback(
     (next: OverviewRange) => {
       const params = new URLSearchParams(searchParams.toString())
@@ -149,6 +160,7 @@ function DashboardPageInner() {
         name={profile?.full_name ?? null}
         range={range}
         onRangeChange={handleRangeChange}
+        onDownload={handleDownload}
       />
 
       {data && needsSetup(data.setup) ? (
