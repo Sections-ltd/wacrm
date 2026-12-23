@@ -2100,7 +2100,7 @@
       "useTheme": "Usar el tema {name}",
       "themeId": "ID del tema: {id}",
       "fontColor": "Color del texto",
-      "fontColorHint": "Cambia el color del texto principal. Predeterminado sigue el modo claro u oscuro.",
+      "fontColorHint": "Cambia el color del texto principal, incluidos los mensajes enviados. Predeterminado sigue el modo claro u oscuro.",
       "useFont": "Usar texto {name}",
       "modes": {
         "light": "claro",
