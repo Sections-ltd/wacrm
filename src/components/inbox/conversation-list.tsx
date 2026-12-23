@@ -8,8 +8,9 @@ import {
   normalizeConversations,
 } from "@/lib/inbox/conversations";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import { conversationStatusDotClass } from "@/lib/inbox/conversation-status-dot";
 import { cn } from "@/lib/utils";
-import type { Conversation, ConversationStatus, Tag } from "@/types";
+import type { Conversation, Tag } from "@/types";
 import { Search, ChevronDown, X, SquarePen } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
@@ -41,13 +42,6 @@ interface ConversationListProps {
   initialFilter?: InboxFilter;
   onNewConversation?: () => void;
 }
-
-const STATUS_COLORS: Record<ConversationStatus, string> = {
-  open: "bg-primary",
-  pending: "bg-amber-500",
-  closed: "bg-muted-foreground",
-};
-
 
 export function ConversationList({
   activeConversationId,
@@ -466,6 +460,7 @@ function ConversationItem({
   const contact = conversation.contact;
   const displayName = contact?.name || contact?.phone || t("unknown");
   const initials = displayName.charAt(0).toUpperCase();
+  const statusDotClass = conversationStatusDotClass(conversation.status);
 
   const handleClick = useCallback(() => {
     onSelect(conversation);
@@ -517,13 +512,12 @@ function ConversationItem({
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            {statusDotClass ? (
+              <span
+                className={cn("h-2 w-2 rounded-full", statusDotClass)}
+                title={conversation.status}
+              />
+            ) : null}
           </div>
         </div>
       </div>
