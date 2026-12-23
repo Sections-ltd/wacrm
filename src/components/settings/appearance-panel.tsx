@@ -1,27 +1,33 @@
 "use client";
 
-import { Check, Moon, Palette, SunMoon, Sun } from "lucide-react";
+import { Check, Moon, Palette, SunMoon, Sun, Type } from "lucide-react";
 
 import { useTheme } from "@/hooks/use-theme";
-import { MODES, THEMES, type Mode, type ThemeId } from "@/lib/themes";
+import {
+  FONT_COLORS,
+  MODES,
+  THEMES,
+  type FontColorId,
+  type Mode,
+  type ThemeId,
+} from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { SettingsPanelHead } from "./settings-panel-head";
 
 /**
- * Appearance panel — light/dark mode + accent-color picker.
+ * Appearance panel — light/dark mode, accent colour, and font colour.
  *
- * Two independent controls: a mode toggle (light / dark) and the
- * accent grid. Either applies + persists immediately. No save button:
+ * Three independent controls. Each applies + persists immediately. No save button:
  * each change is a single attribute swap on <html>, there's nothing
  * to roll back.
  *
  * Persistence: localStorage only (device-scoped). The boot script in
- * layout.tsx replays both choices before first paint on subsequent
+ * layout.tsx replays the saved choices before first paint on subsequent
  * loads.
  */
 export function AppearancePanel() {
-  const { theme, setTheme, mode, setMode } = useTheme();
+  const { theme, setTheme, mode, setMode, fontColor, setFontColor } = useTheme();
   const t = useTranslations("Settings.appearance");
 
   return (
@@ -40,7 +46,7 @@ export function AppearancePanel() {
         <div
           role="radiogroup"
           aria-label={t("colorMode")}
-          className="grid max-w-md grid-cols-2 gap-3"
+          className="grid max-w-md grid-cols-1 gap-3 sm:grid-cols-2"
         >
           {MODES.map((m) => (
             <ModeCard
@@ -69,6 +75,32 @@ export function AppearancePanel() {
               swatch={tObj.swatch}
               isActive={tObj.id === theme}
               onPick={() => setTheme(tObj.id)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-8 space-y-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Type className="size-4 text-muted-foreground" />
+          {t("fontColor")}
+        </h3>
+        <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          {t("fontColorHint")}
+        </p>
+        <div
+          role="radiogroup"
+          aria-label={t("fontColor")}
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+        >
+          {FONT_COLORS.map((color) => (
+            <FontColorCard
+              key={color.id}
+              id={color.id}
+              name={t(`fonts.${color.id}`)}
+              swatch={color.swatch}
+              isActive={color.id === fontColor}
+              onPick={() => setFontColor(color.id)}
             />
           ))}
         </div>
@@ -109,15 +141,65 @@ function ModeCard({
       >
         <Icon className="h-4 w-4" />
       </span>
-      <span className="flex-1 text-sm font-semibold capitalize text-foreground">
+      <span className="min-w-0 flex-1 text-sm font-semibold capitalize text-foreground">
         {t(`modes.${mode}`)}
       </span>
       {isActive && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
           <Check className="h-3 w-3" />
           {t("active")}
         </span>
       )}
+    </button>
+  );
+}
+
+function FontColorCard({
+  id,
+  name,
+  swatch,
+  isActive,
+  onPick,
+}: {
+  id: FontColorId;
+  name: string;
+  swatch: string | null;
+  isActive: boolean;
+  onPick: () => void;
+}) {
+  const t = useTranslations("Settings.appearance");
+  return (
+    <button
+      type="button"
+      role="radio"
+      onClick={onPick}
+      aria-checked={isActive}
+      aria-label={t("useFont", { name })}
+      className={cn(
+        "flex items-center gap-3 rounded-lg border bg-card p-3 text-left transition-colors",
+        isActive
+          ? "border-primary/60 ring-2 ring-primary/40"
+          : "border-border hover:bg-muted/40",
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "h-8 w-8 shrink-0 rounded-full border border-border",
+          swatch ? "" : "bg-foreground",
+        )}
+        style={swatch ? { background: swatch } : undefined}
+      />
+      <span className="min-w-0 flex-1 text-sm font-semibold text-foreground">
+        {name}
+      </span>
+      {isActive && (
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+          <Check className="h-3 w-3" />
+          {t("active")}
+        </span>
+      )}
+      <span className="sr-only">{id}</span>
     </button>
   );
 }

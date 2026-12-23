@@ -68,6 +68,8 @@
  *      `document.documentElement.dataset.mode`. Defaults to dark.
  *   2. ACCENT (violet / …)    → the primary color only. Selected
  *      with `document.documentElement.dataset.theme`.
+ *   3. FONT   (default / …)   → optional main text colour. Selected
+ *      with `document.documentElement.dataset.font`.
  *
  * The two compose: any accent works in either mode. Neutral
  * tokens (background / card / border / muted / sidebar surfaces /
@@ -227,6 +229,162 @@ html[data-theme="rose"] {
   --sidebar-primary: oklch(0.645 0.22 16);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-ring: oklch(0.645 0.22 16);
+  --read-tick: oklch(0.82 0.12 230);
+}
+
+html[data-theme="teal"] {
+  --primary: oklch(0.62 0.12 195);
+  --primary-foreground: oklch(0.16 0.02 195);
+  --primary-hover: oklch(0.68 0.11 195);
+  --primary-soft: oklch(0.62 0.12 195 / 0.12);
+  --primary-soft-2: oklch(0.62 0.12 195 / 0.22);
+  --ring: oklch(0.62 0.12 195);
+  --chart-1: oklch(0.62 0.12 195);
+  --chart-2: oklch(0.7 0.1 230);
+  --sidebar-primary: oklch(0.62 0.12 195);
+  --sidebar-primary-foreground: oklch(0.16 0.02 195);
+  --sidebar-ring: oklch(0.62 0.12 195);
+  --read-tick: oklch(0.28 0.12 255);
+}
+
+html[data-theme="indigo"] {
+  --primary: oklch(0.51 0.22 275);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.58 0.2 275);
+  --primary-soft: oklch(0.51 0.22 275 / 0.12);
+  --primary-soft-2: oklch(0.51 0.22 275 / 0.22);
+  --ring: oklch(0.51 0.22 275);
+  --chart-1: oklch(0.51 0.22 275);
+  --chart-2: oklch(0.68 0.16 250);
+  --sidebar-primary: oklch(0.51 0.22 275);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.51 0.22 275);
+  --read-tick: oklch(0.82 0.12 230);
+}
+
+html[data-theme="orange"] {
+  --primary: oklch(0.7 0.18 45);
+  --primary-foreground: oklch(0.18 0.03 45);
+  --primary-hover: oklch(0.76 0.16 45);
+  --primary-soft: oklch(0.7 0.18 45 / 0.12);
+  --primary-soft-2: oklch(0.7 0.18 45 / 0.22);
+  --ring: oklch(0.7 0.18 45);
+  --chart-1: oklch(0.7 0.18 45);
+  --chart-2: oklch(0.72 0.16 70);
+  --sidebar-primary: oklch(0.7 0.18 45);
+  --sidebar-primary-foreground: oklch(0.18 0.03 45);
+  --sidebar-ring: oklch(0.7 0.18 45);
+  --read-tick: oklch(0.4 0.14 250);
+}
+
+html[data-theme="cyan"] {
+  --primary: oklch(0.72 0.12 220);
+  --primary-foreground: oklch(0.18 0.03 220);
+  --primary-hover: oklch(0.78 0.11 220);
+  --primary-soft: oklch(0.72 0.12 220 / 0.12);
+  --primary-soft-2: oklch(0.72 0.12 220 / 0.22);
+  --ring: oklch(0.72 0.12 220);
+  --chart-1: oklch(0.72 0.12 220);
+  --chart-2: oklch(0.7 0.12 195);
+  --sidebar-primary: oklch(0.72 0.12 220);
+  --sidebar-primary-foreground: oklch(0.18 0.03 220);
+  --sidebar-ring: oklch(0.72 0.12 220);
+  --read-tick: oklch(0.4 0.14 250);
+}
+
+html[data-theme="lime"] {
+  --primary: oklch(0.78 0.18 130);
+  --primary-foreground: oklch(0.2 0.04 130);
+  --primary-hover: oklch(0.84 0.16 130);
+  --primary-soft: oklch(0.78 0.18 130 / 0.12);
+  --primary-soft-2: oklch(0.78 0.18 130 / 0.22);
+  --ring: oklch(0.78 0.18 130);
+  --chart-1: oklch(0.78 0.18 130);
+  --chart-2: oklch(0.74 0.14 150);
+  --sidebar-primary: oklch(0.78 0.18 130);
+  --sidebar-primary-foreground: oklch(0.2 0.04 130);
+  --sidebar-ring: oklch(0.78 0.18 130);
+  --read-tick: oklch(0.4 0.14 250);
+}
+
+html[data-theme="slate"] {
+  --primary: oklch(0.55 0.03 260);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-hover: oklch(0.62 0.03 260);
+  --primary-soft: oklch(0.55 0.03 260 / 0.12);
+  --primary-soft-2: oklch(0.55 0.03 260 / 0.22);
+  --ring: oklch(0.55 0.03 260);
+  --chart-1: oklch(0.55 0.03 260);
+  --chart-2: oklch(0.65 0.02 260);
+  --sidebar-primary: oklch(0.55 0.03 260);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.55 0.03 260);
+  --read-tick: oklch(0.82 0.12 230);
+}
+
+/* Read ticks on the original accents. Light-on-dark bubbles get a
+ * pale blue; dark-on-light bubbles get a deeper blue. */
+:root,
+html[data-theme="violet"],
+html[data-theme="cobalt"] {
+  --read-tick: oklch(0.82 0.12 230);
+}
+
+html[data-theme="emerald"],
+html[data-theme="amber"] {
+  --read-tick: oklch(0.32 0.14 255);
+}
+
+/* ---- FONT: optional main text colour ---- */
+
+html[data-font="white"] {
+  --foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+}
+
+html[data-font="ivory"] {
+  --foreground: oklch(0.96 0.02 90);
+  --card-foreground: oklch(0.96 0.02 90);
+  --popover-foreground: oklch(0.96 0.02 90);
+  --secondary-foreground: oklch(0.96 0.02 90);
+  --accent-foreground: oklch(0.96 0.02 90);
+  --sidebar-foreground: oklch(0.96 0.02 90);
+  --sidebar-accent-foreground: oklch(0.96 0.02 90);
+}
+
+html[data-font="slate"] {
+  --foreground: oklch(0.55 0.02 260);
+  --card-foreground: oklch(0.55 0.02 260);
+  --popover-foreground: oklch(0.55 0.02 260);
+  --secondary-foreground: oklch(0.55 0.02 260);
+  --accent-foreground: oklch(0.55 0.02 260);
+  --sidebar-foreground: oklch(0.55 0.02 260);
+  --sidebar-accent-foreground: oklch(0.55 0.02 260);
+}
+
+html[data-font="navy"] {
+  --foreground: oklch(0.32 0.06 260);
+  --card-foreground: oklch(0.32 0.06 260);
+  --popover-foreground: oklch(0.32 0.06 260);
+  --secondary-foreground: oklch(0.32 0.06 260);
+  --accent-foreground: oklch(0.32 0.06 260);
+  --sidebar-foreground: oklch(0.32 0.06 260);
+  --sidebar-accent-foreground: oklch(0.32 0.06 260);
+}
+
+html[data-font="black"] {
+  --foreground: oklch(0.18 0 0);
+  --card-foreground: oklch(0.18 0 0);
+  --popover-foreground: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.18 0 0);
+  --accent-foreground: oklch(0.18 0 0);
+  --sidebar-foreground: oklch(0.18 0 0);
+  --sidebar-accent-foreground: oklch(0.18 0 0);
 }
 
 @layer base {

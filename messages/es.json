@@ -2089,7 +2089,7 @@
     },
     "appearance": {
       "title": "Apariencia",
-      "description": "Define el modo y el color de acento que se usan en toda la app. Se guarda en este dispositivo; pruébalo, cambia al instante.",
+      "description": "Define el modo, el color de acento y el color del texto que se usan en toda la app. Se guarda en este dispositivo; pruébalo, cambia al instante.",
       "mode": "Modo",
       "colorMode": "Modo de color",
       "useMode": "Usar el modo {mode}",
@@ -2097,6 +2097,9 @@
       "accentColor": "Color de acento",
       "useTheme": "Usar el tema {name}",
       "themeId": "ID del tema: {id}",
+      "fontColor": "Color del texto",
+      "fontColorHint": "Cambia el color del texto principal. Predeterminado sigue el modo claro u oscuro.",
+      "useFont": "Usar texto {name}",
       "modes": {
         "light": "claro",
         "dark": "oscuro"
@@ -2121,7 +2124,39 @@
         "rose": {
           "name": "Rosa",
           "tagline": "Atrevido y moderno: para marcas de consumo, creadores y estilo de vida."
+        },
+        "teal": {
+          "name": "Verde azulado",
+          "tagline": "Fresco y tranquilo: un verde-azul más frío para bandejas con mucho movimiento."
+        },
+        "indigo": {
+          "name": "Índigo",
+          "tagline": "Profundo y estable: un azul violeta más intenso que el cobalto."
+        },
+        "orange": {
+          "name": "Naranja",
+          "tagline": "Brillante y enérgico: más cálido que el ámbar."
+        },
+        "cyan": {
+          "name": "Cian",
+          "tagline": "Claro y moderno: un acento azul claro."
+        },
+        "lime": {
+          "name": "Lima",
+          "tagline": "Nítido e intenso: un realce amarillo verdoso."
+        },
+        "slate": {
+          "name": "Pizarra",
+          "tagline": "Discreto y neutro: un acento gris de poco color."
         }
+      },
+      "fonts": {
+        "default": "Predeterminado",
+        "white": "Blanco",
+        "ivory": "Marfil",
+        "slate": "Pizarra",
+        "navy": "Azul marino",
+        "black": "Negro"
       }
     },
     "security": {

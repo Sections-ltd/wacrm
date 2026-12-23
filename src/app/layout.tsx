@@ -7,8 +7,11 @@ import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
 import {
+  DEFAULT_FONT_COLOR,
   DEFAULT_MODE,
   DEFAULT_THEME,
+  FONT_COLOR_IDS,
+  FONT_COLOR_STORAGE_KEY,
   MODE_STORAGE_KEY,
   MODES,
   STORAGE_KEY,
@@ -77,9 +80,20 @@ const THEME_BOOT_SCRIPT = `
     var MODES = ${JSON.stringify(MODES)};
     var savedMode = localStorage.getItem(MODE_KEY);
     d.dataset.mode = MODES.indexOf(savedMode) !== -1 ? savedMode : MODE_DEFAULT;
+
+    var FONT_KEY = ${JSON.stringify(FONT_COLOR_STORAGE_KEY)};
+    var FONT_DEFAULT = ${JSON.stringify(DEFAULT_FONT_COLOR)};
+    var FONTS = ${JSON.stringify(FONT_COLOR_IDS)};
+    var savedFont = localStorage.getItem(FONT_KEY);
+    if (FONTS.indexOf(savedFont) !== -1 && savedFont !== FONT_DEFAULT) {
+      d.dataset.font = savedFont;
+    } else {
+      delete d.dataset.font;
+    }
   } catch (_e) {
     d.dataset.theme = ${JSON.stringify(DEFAULT_THEME)};
     d.dataset.mode = ${JSON.stringify(DEFAULT_MODE)};
+    delete d.dataset.font;
   }
 })();
 `;
