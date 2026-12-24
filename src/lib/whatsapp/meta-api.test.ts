@@ -194,14 +194,27 @@ describe("sendInteractiveList — validation", () => {
     ).rejects.toThrow(/exceeds 24 chars/);
   });
 
+  it("rejects a multi-section list with a blank section title", async () => {
+    await expect(
+      sendInteractiveList({
+        ...BASE_ARGS,
+        buttonLabel: "Open",
+        sections: [
+          { title: "One", rows: [{ id: "a", title: "A" }] },
+          { rows: [{ id: "b", title: "B" }] },
+        ],
+      }),
+    ).rejects.toThrow(/more than one section/);
+  });
+
   it("rejects duplicate row ids across sections", async () => {
     await expect(
       sendInteractiveList({
         ...BASE_ARGS,
         buttonLabel: "Open",
         sections: [
-          { rows: [{ id: "dupe", title: "First" }] },
-          { rows: [{ id: "dupe", title: "Second" }] },
+          { title: "One", rows: [{ id: "dupe", title: "First" }] },
+          { title: "Two", rows: [{ id: "dupe", title: "Second" }] },
         ],
       }),
     ).rejects.toThrow(/duplicate row id/);

@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { uploadAccountMedia, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
+import { INTERACTIVE_LIMITS } from "@/lib/whatsapp/meta-api";
 import { slugify, type BuilderNode } from "../shared";
 import { NextNodeRow, NodeKeySelect, TextRow } from "./fields";
 
@@ -461,17 +462,20 @@ function SendListForm({
         value={cfg.text ?? ""}
         onChange={(v) => onUpdateConfig({ text: v })}
         rows={3}
+        maxLength={INTERACTIVE_LIMITS.bodyMaxLength}
       />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <TextRow
           label={t("buttonLabel")}
           value={cfg.button_label ?? ""}
           onChange={(v) => onUpdateConfig({ button_label: v })}
+          maxLength={INTERACTIVE_LIMITS.buttonTitleMaxLength}
         />
         <TextRow
           label={t("footerText")}
           value={cfg.footer_text ?? ""}
           onChange={(v) => onUpdateConfig({ footer_text: v })}
+          maxLength={INTERACTIVE_LIMITS.footerMaxLength}
         />
       </div>
 
@@ -491,6 +495,7 @@ function SendListForm({
                   updateSection(sIdx, { title: e.target.value })
                 }
                 placeholder={t("sectionTitlePlaceholder", { count: sIdx + 1 })}
+                maxLength={INTERACTIVE_LIMITS.listSectionTitleMaxLength}
                 className="bg-muted text-xs"
               />
               {sections.length > 1 && (

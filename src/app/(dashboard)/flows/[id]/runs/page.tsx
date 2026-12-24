@@ -23,6 +23,7 @@ import { getDateLocale } from "@/i18n/date-locale";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { summarizeFlowRunPayload } from "@/lib/flows/run-event-summary";
 
 /**
  * Run history viewer.
@@ -341,22 +342,15 @@ function EventLine({ ev }: { ev: EventRow }) {
         </code>
       )}
       {Object.keys(ev.payload).length > 0 && (
-        <span className="min-w-0 truncate text-[10px] text-muted-foreground">
-          {summarizePayload(ev.payload)}
+        <span
+          className={cn(
+            "min-w-0 text-[10px] text-muted-foreground",
+            ev.event_type === "error" ? "break-words" : "truncate",
+          )}
+        >
+          {summarizeFlowRunPayload(ev.payload)}
         </span>
       )}
     </div>
   );
-}
-
-function summarizePayload(payload: Record<string, unknown>): string {
-  // Show the keys that matter most to a human debugger; full JSON is
-  // available via the "Captured vars" details panel for the run.
-  const keys = ["reply_id", "captured_key", "reason", "advancing_to"];
-  for (const k of keys) {
-    if (k in payload && payload[k] !== null && payload[k] !== undefined) {
-      return `${k}=${String(payload[k]).slice(0, 80)}`;
-    }
-  }
-  return "";
 }

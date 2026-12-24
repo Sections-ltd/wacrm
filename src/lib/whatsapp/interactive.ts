@@ -186,10 +186,29 @@ export function validateInteractivePayload(
       if (!section || !Array.isArray(section.rows)) {
         return fail('Every list section needs rows.')
       }
+      if (section.rows.length < 1) {
+        return fail('Every list section needs at least one row.')
+      }
+      if (list.sections.length > 1 && !section.title?.trim()) {
+        return fail('Every section needs a title when a list has more than one section.')
+      }
+      if (
+        section.title &&
+        section.title.length > INTERACTIVE_LIMITS.listSectionTitleMaxLength
+      ) {
+        return fail(
+          `List section title exceeds the ${INTERACTIVE_LIMITS.listSectionTitleMaxLength}-character limit.`,
+        )
+      }
       for (const row of section.rows) {
         total++
         if (!row || typeof row.id !== 'string' || row.id.trim() === '') {
           return fail('Every list row needs an id.')
+        }
+        if (row.id.length > INTERACTIVE_LIMITS.listRowIdMaxLength) {
+          return fail(
+            `List row id exceeds the ${INTERACTIVE_LIMITS.listRowIdMaxLength}-character limit.`,
+          )
         }
         if (seen.has(row.id)) {
           return fail(`Duplicate list row id "${row.id}".`)
