@@ -974,6 +974,8 @@ export const INTERACTIVE_LIMITS = {
   maxListRowsTotal: 10,
   listRowTitleMaxLength: 24,
   listRowDescriptionMaxLength: 72,
+  listSectionTitleMaxLength: 24,
+  listRowIdMaxLength: 200,
   bodyMaxLength: 1024,
   footerMaxLength: 60,
   headerTextMaxLength: 60,
@@ -1131,8 +1133,32 @@ export async function sendInteractiveList(
   }
   const seenIds = new Set<string>()
   for (const section of sections) {
+    // A single section may omit its title. WhatsApp rejects a
+    // multi-section list when any section title is missing, and
+    // every title is capped at 24 characters.
+    if (sections.length > 1 && !section.title?.trim()) {
+      throw new Error(ti('listSectionTitleRequired'))
+    }
+    if (
+      section.title &&
+      section.title.length > INTERACTIVE_LIMITS.listSectionTitleMaxLength
+    ) {
+      throw new Error(
+        ti('listSectionTitleTooLong', {
+          max: INTERACTIVE_LIMITS.listSectionTitleMaxLength,
+        }),
+      )
+    }
+    if (section.rows.length < 1) {
+      throw new Error(ti('listSectionNeedsRow'))
+    }
     for (const row of section.rows) {
       if (!row.id) throw new Error(ti('listRowMissingId'))
+      if (row.id.length > INTERACTIVE_LIMITS.listRowIdMaxLength) {
+        throw new Error(
+          ti('listRowIdTooLong', { max: INTERACTIVE_LIMITS.listRowIdMaxLength }),
+        )
+      }
       if (seenIds.has(row.id)) {
         throw new Error(ti('duplicateRowId', { id: row.id }))
       }

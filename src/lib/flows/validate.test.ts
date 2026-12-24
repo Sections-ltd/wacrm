@@ -391,6 +391,71 @@ describe("validateFlowForActivation — nodes", () => {
     ).toBe(true);
   });
 
+  it("flags a send_list button label over 20 chars", () => {
+    const nodes = [
+      { node_key: "s", node_type: "start", config: { next_node_key: "l" } },
+      {
+        node_key: "l",
+        node_type: "send_list",
+        config: {
+          text: "Pick",
+          button_label: "Choose an option now!",
+          sections: [
+            {
+              rows: [{ reply_id: "x", title: "X", next_node_key: "h" }],
+            },
+          ],
+        },
+      },
+      { node_key: "h", node_type: "handoff", config: {} },
+    ];
+    const issues = validateFlowForActivation(
+      { ...validFlow, entry_node_id: "s" },
+      nodes,
+    );
+    expect(
+      issues.some(
+        (i) => i.node_key === "l" && i.field === "button_label" && i.message.includes("20"),
+      ),
+    ).toBe(true);
+  });
+
+  it("flags a multi-section send_list with a blank section title", () => {
+    const nodes = [
+      { node_key: "s", node_type: "start", config: { next_node_key: "l" } },
+      {
+        node_key: "l",
+        node_type: "send_list",
+        config: {
+          text: "Pick",
+          button_label: "Pick",
+          sections: [
+            {
+              title: "One",
+              rows: [{ reply_id: "a", title: "A", next_node_key: "h" }],
+            },
+            {
+              rows: [{ reply_id: "b", title: "B", next_node_key: "h" }],
+            },
+          ],
+        },
+      },
+      { node_key: "h", node_type: "handoff", config: {} },
+    ];
+    const issues = validateFlowForActivation(
+      { ...validFlow, entry_node_id: "s" },
+      nodes,
+    );
+    expect(
+      issues.some(
+        (i) =>
+          i.node_key === "l" &&
+          i.field === "sections.1.title" &&
+          i.message.includes("more than one section"),
+      ),
+    ).toBe(true);
+  });
+
   it("warns about unreachable nodes", () => {
     const nodes = [
       { node_key: "s", node_type: "start", config: { next_node_key: "h" } },

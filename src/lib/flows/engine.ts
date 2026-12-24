@@ -284,6 +284,21 @@ async function loadAllNodes(
   return map;
 }
 
+/**
+ * Meta often puts the useful WhatsApp text in `error_data.details`
+ * and leaves `message` as a generic "(#131009) Parameter value is
+ * not valid". Keep both so the run log can show why a send failed.
+ */
+function flowErrorDetail(err: unknown): string {
+  if (err instanceof Error) {
+    const details =
+      "details" in err && typeof err.details === "string" ? err.details.trim() : "";
+    if (details && details !== err.message) return `${err.message} (${details})`;
+    return err.message;
+  }
+  return String(err);
+}
+
 async function logEvent(
   db: AdminClient,
   flowRunId: string,
@@ -672,7 +687,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_text_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "send_text_failed");
         return { outcome: "completed" };
@@ -703,7 +718,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_media_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "send_media_failed");
         return { outcome: "completed" };
@@ -741,7 +756,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "collect_input_prompt_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "collect_input_prompt_failed");
         return { outcome: "completed" };
@@ -769,7 +784,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "condition_evaluation_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "condition_evaluation_failed");
         return { outcome: "completed" };
@@ -808,7 +823,7 @@ async function advanceFromNodeKey(
         // strand the customer mid-flow.
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "set_tag_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
       }
       currentKey = cfg.next_node_key;
@@ -827,7 +842,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_buttons_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "send_buttons_failed");
         return { outcome: "completed" };
@@ -852,7 +867,7 @@ async function advanceFromNodeKey(
       } catch (err) {
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "send_list_failed",
-          detail: err instanceof Error ? err.message : String(err),
+          detail: flowErrorDetail(err),
         });
         await endRun(db, run.id, "failed", "send_list_failed");
         return { outcome: "completed" };
@@ -1191,7 +1206,7 @@ async function handleReplyForActiveRun(
     } catch (err) {
       await logEvent(db, run.id, "error", currentNode.node_key, {
         reason: "reprompt_send_failed",
-        detail: err instanceof Error ? err.message : String(err),
+        detail: flowErrorDetail(err),
       });
     }
     return { consumed: true, flow_run_id: run.id, outcome: "fallback_fired" };

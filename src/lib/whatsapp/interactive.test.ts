@@ -119,12 +119,23 @@ describe('validateInteractivePayload — list', () => {
     expect(res.ok).toBe(false)
   })
 
+  it('requires a title on every section when there is more than one', () => {
+    const res = validateInteractivePayload({
+      ...validList,
+      sections: [
+        { title: 'One', rows: [{ id: 'a', title: 'A' }] },
+        { rows: [{ id: 'b', title: 'B' }] },
+      ],
+    })
+    expect(res.ok).toBe(false)
+  })
+
   it('rejects duplicate row ids across sections', () => {
     const res = validateInteractivePayload({
       ...validList,
       sections: [
-        { rows: [{ id: 'dup', title: 'A' }] },
-        { rows: [{ id: 'dup', title: 'B' }] },
+        { title: 'One', rows: [{ id: 'dup', title: 'A' }] },
+        { title: 'Two', rows: [{ id: 'dup', title: 'B' }] },
       ],
     })
     expect(res.ok).toBe(false)

@@ -517,6 +517,8 @@ function validateNode(
       const cfg = node.config as {
         text?: string;
         button_label?: string;
+        header_text?: string;
+        footer_text?: string;
         sections?: Array<{
           title?: string;
           rows?: Array<{
@@ -535,6 +537,14 @@ function validateNode(
           field: "text",
           message: t("sendListNeedsText"),
         });
+      } else if (cfg.text.length > INTERACTIVE_LIMITS.bodyMaxLength) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "text",
+          message: t("listBodyTooLong", { max: INTERACTIVE_LIMITS.bodyMaxLength }),
+        });
       }
       if (!cfg.button_label?.trim()) {
         issues.push({
@@ -543,6 +553,46 @@ function validateNode(
           node_key: node.node_key,
           field: "button_label",
           message: t("sendListNeedsLabel"),
+        });
+      } else if (
+        cfg.button_label.length > INTERACTIVE_LIMITS.buttonTitleMaxLength
+      ) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "button_label",
+          message: t("listButtonLabelTooLong", {
+            max: INTERACTIVE_LIMITS.buttonTitleMaxLength,
+          }),
+        });
+      }
+      if (
+        cfg.header_text &&
+        cfg.header_text.length > INTERACTIVE_LIMITS.headerTextMaxLength
+      ) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "header_text",
+          message: t("listHeaderTooLong", {
+            max: INTERACTIVE_LIMITS.headerTextMaxLength,
+          }),
+        });
+      }
+      if (
+        cfg.footer_text &&
+        cfg.footer_text.length > INTERACTIVE_LIMITS.footerMaxLength
+      ) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "footer_text",
+          message: t("listFooterTooLong", {
+            max: INTERACTIVE_LIMITS.footerMaxLength,
+          }),
         });
       }
       const sections = cfg.sections ?? [];
@@ -568,9 +618,54 @@ function validateNode(
           message: t("tooManyRows", { max: INTERACTIVE_LIMITS.maxListRowsTotal }),
         });
       }
+      if (sections.length > INTERACTIVE_LIMITS.maxListSections) {
+        issues.push({
+          severity: "error",
+          scope: "node",
+          node_key: node.node_key,
+          field: "sections",
+          message: t("tooManySections", {
+            max: INTERACTIVE_LIMITS.maxListSections,
+          }),
+        });
+      }
       const seenIds = new Set<string>();
       sections.forEach((section, si) => {
         const rows = section.rows ?? [];
+        if (rows.length < 1) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `sections.${si}.rows`,
+            message: t("sectionNeedsRow", { n: si + 1 }),
+          });
+        }
+        // One section can go out without a title. WhatsApp rejects the
+        // send when a list has several sections and any title is blank.
+        if (sections.length > 1 && !section.title?.trim()) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `sections.${si}.title`,
+            message: t("sectionNeedsTitle", { n: si + 1 }),
+          });
+        } else if (
+          section.title &&
+          section.title.length > INTERACTIVE_LIMITS.listSectionTitleMaxLength
+        ) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: `sections.${si}.title`,
+            message: t("sectionTitleTooLong", {
+              n: si + 1,
+              max: INTERACTIVE_LIMITS.listSectionTitleMaxLength,
+            }),
+          });
+        }
         rows.forEach((row, ri) => {
           const field = `sections.${si}.rows.${ri}`;
           if (!row.reply_id?.trim()) {
@@ -580,6 +675,16 @@ function validateNode(
               node_key: node.node_key,
               field: `${field}.reply_id`,
               message: t("rowNeedsReplyId", { row: ri + 1, section: si + 1 }),
+            });
+          } else if (row.reply_id.length > INTERACTIVE_LIMITS.listRowIdMaxLength) {
+            issues.push({
+              severity: "error",
+              scope: "node",
+              node_key: node.node_key,
+              field: `${field}.reply_id`,
+              message: t("rowIdTooLong", {
+                max: INTERACTIVE_LIMITS.listRowIdMaxLength,
+              }),
             });
           } else if (seenIds.has(row.reply_id)) {
             issues.push({
